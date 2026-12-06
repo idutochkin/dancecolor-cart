@@ -1,0 +1,31 @@
+{
+    "products": {
+        "shaker": {"price": 1000, "sellerId": "nutrition", "categories": ["accessories", "clearance"]},
+        "shirt": {"price": 2000, "sellerId": "merch", "categories": ["sportswear"]}
+    },
+    "categories": {
+        "nutrition": {
+            "parent": null,
+            "hidden": false,
+            "promotion": {"percent": 20, "startsOn": "2026-12-01", "endsOn": "2026-12-31"}
+        },
+        "accessories": {"parent": "nutrition", "hidden": false},
+        "clearance": {
+            "parent": null,
+            "hidden": true,
+            "promotion": {"percent": 30, "startsOn": "2026-12-01", "endsOn": "2026-12-31"}
+        },
+        "sportswear": {
+            "parent": null,
+            "hidden": false,
+            "promotion": {"percent": 10, "startsOn": "2026-12-01", "endsOn": "2026-12-31"}
+        }
+    },
+    "promoCodes": {
+        "START10": {"percent": 10, "startsOn": "2026-12-01", "endsOn": "2026-12-31", "minimum": 2500},
+        "SAVE5": {"percent": 5, "startsOn": "2026-12-01", "endsOn": "2026-12-31"}
+    },
+    "giftId": "gift-sample",
+    "giftThreshold": 3000,
+    "delivery": {"standard": 300, "express": 600}
+}
