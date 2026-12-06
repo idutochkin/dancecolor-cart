@@ -44,7 +44,7 @@ final class CartCalculatorTest extends TestCase
         self::assertSame(800, $this->calculate(['shaker' => 1])['itemsTotal']);
         self::assertSame(760, $this->calculate(['shaker' => 1], registered: true)['itemsTotal']);
 
-        // Add a visible 10% action to the same product as the inherited 20% action.
+        // У товара с унаследованной скидкой 20% появляется видимая акция на 10%.
         $this->catalog['products']['shaker']['categories'][] = 'sportswear';
         self::assertSame(800, $this->calculate(['shaker' => 1])['itemsTotal']);
     }
@@ -73,10 +73,10 @@ final class CartCalculatorTest extends TestCase
     public static function promotionBoundaries(): array
     {
         return [
-            'before start' => ['2026-11-30T20:59:59Z', 'inactive', 1000],
-            'start' => ['2026-11-30T21:00:00Z', 'applied', 760],
-            'end' => ['2026-12-31T20:59:59.999999Z', 'applied', 760],
-            'after end' => ['2026-12-31T21:00:00Z', 'inactive', 1000],
+            'до начала акции' => ['2026-11-30T20:59:59Z', 'inactive', 1000],
+            'в начале акции' => ['2026-11-30T21:00:00Z', 'applied', 760],
+            'в конце акции' => ['2026-12-31T20:59:59.999999Z', 'applied', 760],
+            'после окончания акции' => ['2026-12-31T21:00:00Z', 'inactive', 1000],
         ];
     }
 
@@ -104,8 +104,8 @@ final class CartCalculatorTest extends TestCase
     public static function minimumBoundaries(): array
     {
         return [
-            '2499.64 rounds to threshold' => [3289, 'applied', 2250],
-            '2498.88 rounds to one ruble below' => [3288, 'minimum_not_met', 2499],
+            '2499,64 ₽ округляется до порога' => [3289, 'applied', 2250],
+            '2498,88 ₽ округляется до суммы на рубль ниже порога' => [3288, 'minimum_not_met', 2499],
         ];
     }
 
@@ -140,9 +140,9 @@ final class CartCalculatorTest extends TestCase
     {
         $gift = ['productId' => 'gift-sample', 'quantity' => 1, 'total' => 0];
         return [
-            'one ruble below' => [2999, 'standard', 300, null],
-            'threshold' => [3000, 'standard', 0, $gift],
-            'express at threshold' => [3000, 'express', 600, $gift],
+            'на рубль ниже порога' => [2999, 'standard', 300, null],
+            'ровно на пороге' => [3000, 'standard', 0, $gift],
+            'экспресс-доставка ровно на пороге' => [3000, 'express', 600, $gift],
         ];
     }
 

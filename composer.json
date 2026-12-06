@@ -1,6 +1,6 @@
 {
     "name": "dancecolor/cart-calculator",
-    "description": "Cart calculation service for the Dancecolor test assignment",
+    "description": "Сервис расчёта корзины для тестового задания Dancecolor",
     "type": "project",
     "require": {
         "php": "^8.2"

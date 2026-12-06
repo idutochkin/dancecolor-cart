@@ -15,7 +15,7 @@ final class CartCalculator
     {
     }
 
-    /** @param array<string, int> $quantities Product IDs mapped to validated quantities. */
+    /** @param array<string, int> $quantities Проверенные количества по идентификаторам товаров. */
     public function calculate(
         array $quantities,
         bool $registered,
@@ -25,7 +25,7 @@ final class CartCalculator
     ): array {
         $date = $now->setTimezone(new DateTimeZone('Europe/Moscow'))->format('Y-m-d');
 
-        // The two percentage factors give an exact value in 1/10,000 of a ruble.
+        // После двух скидок храним точную сумму в десятитысячных долях рубля.
         $scaledAmounts = [];
         $beforePromo = 0;
         foreach ($quantities as $id => $quantity) {

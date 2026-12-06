@@ -43,7 +43,7 @@ final class CartRequestTest extends TestCase
     {
         try {
             CartRequest::fromJson($json, self::PRODUCTS);
-            self::fail('Expected validation to fail.');
+            self::fail('Ожидалась ошибка проверки запроса.');
         } catch (InvalidCart $exception) {
             self::assertSame($field, $exception->field);
         }
@@ -51,33 +51,33 @@ final class CartRequestTest extends TestCase
 
     public static function invalidRequests(): iterable
     {
-        yield 'scalar root' => ['null', null];
-        yield 'list root' => ['[]', null];
-        yield 'object instead of list' => ['{"items":{"0":' . self::VALID_ITEM . '}}', 'items'];
-        yield 'empty list' => ['{"items":[]}', 'items'];
+        yield 'корень JSON равен null' => ['null', null];
+        yield 'массив в корне JSON' => ['[]', null];
+        yield 'объект вместо массива позиций' => ['{"items":{"0":' . self::VALID_ITEM . '}}', 'items'];
+        yield 'пустой массив позиций' => ['{"items":[]}', 'items'];
 
         $body = '{"items":[%s],"registered":false,"deliveryType":"standard"}';
-        yield 'non-object item' => [sprintf($body, '[]'), 'items[0]'];
-        yield 'unknown product' => [sprintf($body, '{"productId":"gift-sample","quantity":1}'), 'items[0].productId'];
+        yield 'массив вместо объекта позиции' => [sprintf($body, '[]'), 'items[0]'];
+        yield 'неизвестный товар' => [sprintf($body, '{"productId":"gift-sample","quantity":1}'), 'items[0].productId'];
         foreach (['0', '-1', '1.5', '2.0', '"2"'] as $quantity) {
-            yield "quantity $quantity" => [
+            yield "недопустимое количество $quantity" => [
                 sprintf($body, '{"productId":"shaker","quantity":' . $quantity . '}'),
                 'items[0].quantity',
             ];
         }
-        yield 'limit exceeded by duplicate' => [
+        yield 'повтор товара превышает лимит количества' => [
             sprintf($body, '{"productId":"shaker","quantity":600},{"productId":"shaker","quantity":401}'),
             'items[1].quantity',
         ];
-        yield 'bad registration flag' => [
+        yield 'недопустимый признак регистрации' => [
             '{"items":[' . self::VALID_ITEM . '],"registered":1,"deliveryType":"standard"}',
             'registered',
         ];
-        yield 'bad delivery type' => [
+        yield 'недопустимый тип доставки' => [
             '{"items":[' . self::VALID_ITEM . '],"registered":false,"deliveryType":"pickup"}',
             'deliveryType',
         ];
-        yield 'bad promo code' => [
+        yield 'недопустимый тип промокода' => [
             '{"items":[' . self::VALID_ITEM . '],"registered":false,"deliveryType":"standard","promoCode":42}',
             'promoCode',
         ];

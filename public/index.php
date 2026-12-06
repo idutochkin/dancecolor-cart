@@ -12,7 +12,7 @@ function respond(int $status, array $body): void
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($body, JSON_THROW_ON_ERROR);
+    echo json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 }
 
 function respondError(int $status, string $code, string $message, ?string $field = null): void
@@ -25,13 +25,13 @@ function respondError(int $status, string $code, string $message, ?string $field
 }
 
 if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) !== '/api/cart/calculate') {
-    respondError(404, 'not_found', 'Route not found.');
+    respondError(404, 'not_found', 'Запрошенный маршрут не найден.');
     return;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
-    respondError(405, 'method_not_allowed', 'Use POST for this route.');
+    respondError(405, 'method_not_allowed', 'Для расчёта корзины используйте метод POST.');
     return;
 }
 
@@ -42,7 +42,7 @@ try {
     try {
         $request = CartRequest::fromJson($json, $catalog['products']);
     } catch (JsonException) {
-        respondError(400, 'invalid_json', 'Request body is not valid JSON.');
+        respondError(400, 'invalid_json', 'В теле запроса нарушен синтаксис JSON.');
         return;
     }
 
@@ -59,5 +59,5 @@ try {
     respondError(422, 'invalid_cart', $error->getMessage(), $error->field);
 } catch (Throwable $error) {
     error_log((string) $error);
-    respondError(500, 'internal_error', 'Cart calculation failed.');
+    respondError(500, 'internal_error', 'Не удалось рассчитать стоимость корзины.');
 }

@@ -22,43 +22,43 @@ final readonly class CartRequest
     {
         $request = json_decode($json, flags: JSON_THROW_ON_ERROR);
         if (!$request instanceof stdClass) {
-            throw new InvalidCart('Request body must be a JSON object.');
+            throw new InvalidCart('Тело запроса должно быть JSON-объектом.');
         }
 
         $items = $request->items ?? null;
         if (!is_array($items) || $items === []) {
-            throw new InvalidCart('Use a non-empty array of cart items.', 'items');
+            throw new InvalidCart('Укажите хотя бы одну позицию в массиве корзины.', 'items');
         }
         $registered = $request->registered ?? null;
         if (!is_bool($registered)) {
-            throw new InvalidCart('Use a boolean registration flag.', 'registered');
+            throw new InvalidCart('Укажите true или false для признака регистрации.', 'registered');
         }
         $deliveryType = $request->deliveryType ?? null;
         if (!in_array($deliveryType, ['standard', 'express'], true)) {
-            throw new InvalidCart('Use standard or express delivery.', 'deliveryType');
+            throw new InvalidCart('Укажите standard для обычной доставки или express для экспресс-доставки.', 'deliveryType');
         }
         $promoCode = $request->promoCode ?? null;
         if ($promoCode !== null && !is_string($promoCode)) {
-            throw new InvalidCart('Use a string or null for the promo code.', 'promoCode');
+            throw new InvalidCart('Промокод должен быть строкой или null.', 'promoCode');
         }
 
         $quantities = [];
         foreach ($items as $index => $item) {
             $path = "items[$index]";
             if (!$item instanceof stdClass) {
-                throw new InvalidCart('Each cart item must be an object.', $path);
+                throw new InvalidCart('Каждая позиция корзины должна быть JSON-объектом.', $path);
             }
             $id = $item->productId ?? null;
             if (!is_string($id) || !isset($products[$id])) {
-                throw new InvalidCart('Choose a product from the catalog.', "$path.productId");
+                throw new InvalidCart('Укажите идентификатор товара из каталога.', "$path.productId");
             }
             $quantity = $item->quantity ?? null;
             if (!is_int($quantity) || $quantity < 1) {
-                throw new InvalidCart('Quantity must be a positive integer.', "$path.quantity");
+                throw new InvalidCart('Количество должно быть целым числом больше нуля.', "$path.quantity");
             }
             $previous = $quantities[$id] ?? 0;
             if ($quantity > self::MAX_QUANTITY - $previous) {
-                throw new InvalidCart('Total quantity per product must not exceed 1000.', "$path.quantity");
+                throw new InvalidCart('В корзину можно добавить не более 1000 единиц одного товара.', "$path.quantity");
             }
             $quantities[$id] = $previous + $quantity;
         }
